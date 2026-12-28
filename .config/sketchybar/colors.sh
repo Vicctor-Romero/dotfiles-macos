@@ -1,22 +1,20 @@
 #!/bin/bash
 
-### Catppuccin
-export WHITE=0xffcad3f5
-export RED=0xffed8796
-export GREEN=0xffa6da95
-export BLUE=0xff8aadf4
-export ORANGE=0xfff5a97f
-export MAGENTA=0xffc6a0f6
-export GREY=0xff939ab7
+# Solid black pills, the same material as the hardware island, with white text
+# and the macOS dark-mode accent colors.
+export WHITE=0xffffffff
+export GREY=0xff8e8e93
+export RED=0xffff453a
+export ORANGE=0xffff9f0a
+export YELLOW=0xffffd60a # read by helper/cpu.h
+export GREEN=0xff30d158
+export BLUE=0xff0a84ff
+export MAGENTA=0xffbf5af2
 export TRANSPARENT=0x00000000
-export BG0=0xff1e1e2e
-export BG2=0x60494d64
 
-# General bar colors
-export BAR_COLOR=$BG0
-export BAR_BORDER_COLOR=$BG2
-export BACKGROUND_2=$BG2
+export PILL_COLOR=0xff000000
+export HIGHLIGHT_COLOR=0x33ffffff # focused space, slider track, popup border
 export ICON_COLOR=$WHITE # Color of all icons
 export LABEL_COLOR=$WHITE # Color of all labels
-export POPUP_BACKGROUND_COLOR=$BAR_COLOR
-export POPUP_BORDER_COLOR=$WHITE
+export POPUP_BACKGROUND_COLOR=$PILL_COLOR
+export POPUP_BORDER_COLOR=$HIGHLIGHT_COLOR

@@ -1,7 +1,10 @@
 #!/bin/bash
 
 front_app=(
-  label.font="$FONT:Black:12.0"
+  label.font="$FONT:Semibold:13.0"
+  label.padding_right=12
+  padding_left=6
+  padding_right=0
   icon.background.drawing=on
   display=active
   script="$PLUGIN_DIR/front_app.sh"

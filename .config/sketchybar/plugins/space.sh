@@ -1,11 +1,18 @@
 #!/bin/bash
 
+source "$CONFIG_DIR/colors.sh"
+
 update() {
-  COLOR=0x00ffffff
+  COLOR=$TRANSPARENT
+  DRAWING=on
   if [ "$SELECTED" = "true" ]; then
-    COLOR=0x66ffffff
+    COLOR=$HIGHLIGHT_COLOR
+  elif [ -z "$(sketchybar --query $NAME | jq -r '.label.value')" ]; then
+    # Not focused and no windows (the label holds their icons): hide it
+    DRAWING=off
   fi
-  sketchybar --animate sin 15 --set $NAME \
+  sketchybar --set $NAME drawing=$DRAWING \
+             --animate sin 15 --set $NAME \
              icon.highlight=$SELECTED  \
              label.highlight=$SELECTED \
              background.color=$COLOR

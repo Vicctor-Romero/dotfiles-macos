@@ -6,7 +6,8 @@
 brew=(
   icon=􀐛
   label=?
-  padding_right=10
+  label.padding_right=12
+  padding_right=0
   script="$PLUGIN_DIR/brew.sh"
   update_freq=3600
 )

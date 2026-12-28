@@ -8,15 +8,15 @@ volume_slider=(
   slider.highlight_color=$BLUE
   slider.background.height=5
   slider.background.corner_radius=3
-  slider.background.color=$BACKGROUND_2
+  slider.background.color=$HIGHLIGHT_COLOR
   slider.knob=􀀁
   slider.knob.drawing=on
 )
 
 volume_icon=(
   click_script="$PLUGIN_DIR/volume_click.sh"
-  padding_left=10
-  padding_right=6
+  padding_left=8
+  padding_right=4
   icon=$VOLUME_100
   icon.width=0
   icon.color=$GREY

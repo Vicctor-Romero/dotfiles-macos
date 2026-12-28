@@ -4,6 +4,7 @@ SPACE_ICONS=("1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12")
 
 # Destroy space on right click, focus space on left click.
 # New space by left clicking separator (>)
+# A space is only drawn while it is focused or has windows; see plugins/space.sh.
 
 sid=0
 spaces=()
@@ -14,23 +15,24 @@ do
   space=(
     space=$sid
     icon="${SPACE_ICONS[i]}"
-    icon.padding_left=10
-    icon.padding_right=6
-    icon.font="$FONT:Bold:13.0"
+    icon.padding_left=9
+    icon.padding_right=9
+    icon.font="$FONT:Semibold:13.0"
     icon.color=$GREY
-    icon.highlight_color=0xffffffff
-    padding_left=2
-    padding_right=2
-    label.padding_left=0
-    label.padding_right=10
+    icon.highlight_color=$WHITE
+    padding_left=1
+    padding_right=1
+    label.drawing=off
+    label.padding_left=-3
+    label.padding_right=9
     label.color=$GREY
-    label.highlight_color=0xffffffff
-    label.font="sketchybar-app-font:Regular:16.0"
+    label.highlight_color=$WHITE
+    label.font="sketchybar-app-font:Regular:14.0"
     label.y_offset=-1
-    background.color=0x00ffffff
-    background.corner_radius=12
-    background.height=26
+    background.color=$TRANSPARENT
     background.drawing=on
+    drawing=off
+    updates=on
     script="$PLUGIN_DIR/space.sh"
   )
 
@@ -41,14 +43,14 @@ done
 
 space_creator=(
   icon=􀆊
-  icon.font="$FONT:Heavy:16.0"
-  padding_left=10
-  padding_right=8
+  icon.font="$FONT:Semibold:12.0"
+  icon.color=$GREY
+  padding_left=4
+  padding_right=10
   label.drawing=off
   display=active
   click_script='yabai -m space --create'
   script="$PLUGIN_DIR/space_windows.sh"
-  icon.color=$WHITE
 )
 
 sketchybar --add item space_creator left               \

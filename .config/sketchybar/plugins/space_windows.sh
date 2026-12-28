@@ -12,5 +12,12 @@ if [ "$SENDER" = "space_windows_change" ]; then
     done <<< "${apps}"
   fi
 
-  sketchybar --animate sin 10 --set space.$space label="$icon_strip"
+  if [ -n "$icon_strip" ]; then
+    sketchybar --set space.$space drawing=on label.drawing=on \
+               --animate sin 10 --set space.$space label="$icon_strip"
+  else
+    # Empty space: keep it only while it is the focused one
+    FOCUSED="$(sketchybar --query space.$space | jq -r '.icon.highlight')"
+    sketchybar --set space.$space label="" label.drawing=off drawing="$FOCUSED"
+  fi
 fi

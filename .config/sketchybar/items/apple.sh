@@ -5,9 +5,12 @@ POPUP_CLICK_SCRIPT='sketchybar --set $NAME popup.drawing=toggle'
 
 apple_logo=(
   icon=$APPLE
-  icon.font="$FONT:Regular:16.0"
+  icon.font="$FONT:Regular:15.0"
   icon.color=$WHITE
-  padding_right=15
+  icon.padding_left=12
+  icon.padding_right=6
+  padding_left=0
+  padding_right=0
   label.drawing=off
   click_script="$POPUP_CLICK_SCRIPT"
   popup.height=35
