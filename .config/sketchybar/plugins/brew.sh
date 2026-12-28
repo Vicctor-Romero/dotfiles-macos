@@ -2,7 +2,9 @@
 
 source "$CONFIG_DIR/colors.sh"
 
-COUNT="$(brew outdated | wc -l | tr -d ' ')"
+# sketchybar starts scripts with SIGCHLD ignored, which makes "brew outdated" crash
+# while checking casks and print nothing. Restore the default before running it.
+COUNT="$(perl -e '$SIG{CHLD}="DEFAULT"; exec @ARGV' brew outdated | wc -l | tr -d ' ')"
 
 COLOR=$WHITE
 

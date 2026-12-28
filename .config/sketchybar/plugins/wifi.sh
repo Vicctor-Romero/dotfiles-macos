@@ -2,7 +2,10 @@
 
 update() {
   source "$CONFIG_DIR/icons.sh"
-  SSID="$(/System/Library/PrivateFrameworks/Apple80211.framework/Resources/airport -I | awk -F ' SSID: '  '/ SSID: / {print $2}')"
+  # ponytail: the airport tool is gone and macOS redacts the SSID from scripts (it needs
+  # Location permission), so show the first preferred network, i.e. the last one joined.
+  # Wrong after switching between already-known networks; a Shortcuts-based lookup fixes that.
+  SSID="$(networksetup -listpreferredwirelessnetworks en0 | sed -n '2s/^[[:space:]]*//p')"
   IP="$(ipconfig getifaddr en0)"
 
   ICON="$([ -n "$IP" ] && echo "$WIFI_CONNECTED" || echo "$WIFI_DISCONNECTED")"
