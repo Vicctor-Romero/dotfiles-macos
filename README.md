@@ -37,9 +37,9 @@ macOS does not let a script do these.
    menu bar → Always.
 5. **Git identity.** Not stored here:
    `git config --global user.name "..."` and `git config --global user.email "..."`.
-6. **ytm-rs.** The `alt + m` hotkey opens it, but it has no Homebrew cask. Download the `ytm-rs-setup` dmg from
-   [grapedjuice/aeri releases](https://github.com/grapedjuice/aeri/releases). The project is being renamed to
-   aeri; if you install that build instead, change the app name on the `alt - m` line of `.skhdrc`.
+6. **aeri** (formerly ytm-rs). The `alt + m` hotkey opens it, but it has no Homebrew cask. Download the `aeri-setup` dmg
+   from [grapedjuice/aeri releases](https://github.com/grapedjuice/aeri/releases). The hotkey falls back to the old
+   `ytm-rs` app name if aeri is not installed.
 
 ## What is here
 
