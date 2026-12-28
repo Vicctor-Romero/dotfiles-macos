@@ -12,6 +12,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("devx.plugins",{
+  rocks = { enabled = false }, -- no plugin here needs luarocks
   checker = {
     enabled = true,
     notify = false,
