@@ -16,6 +16,12 @@ update() {
              icon.highlight=$SELECTED  \
              label.highlight=$SELECTED \
              background.color=$COLOR
+
+  # space_windows.sh may have given this space windows between the check above
+  # and the hide, which would leave an occupied space hidden. Look again.
+  if [ "$DRAWING" = "off" ] && [ -n "$(sketchybar --query $NAME | jq -r '.label.value')" ]; then
+    sketchybar --set $NAME drawing=on
+  fi
 }
 
 set_space_label() {
