@@ -14,16 +14,12 @@ brew "ffmpeg"
 brew "gh"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
-# Powerful, lightweight programming language
-brew "lua"
 # Fast, highly customisable system info script
 brew "neofetch"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
-# Retrieves currently playing media, and simulates media actions
-brew "nowplaying-cli"
 # Animated pipes terminal screensaver
 brew "pipes-sh"
 # File browser
@@ -40,26 +36,12 @@ brew "watchman"
 brew "yarn"
 # Stripe CLI utility
 brew "stripe/stripe-cli/stripe", trusted: true
-# Fira Code patched with Nerd Fonts developer icons
-cask "font-fira-code-nerd-font"
-# Icon font for interface symbols and brand logos
-cask "font-fontawesome"
 # Hack patched with Nerd Fonts developer icons
 cask "font-hack-nerd-font"
-# Icon font for Google’s Material Design interface symbols
-cask "font-material-icons"
-# Meslo LG patched with Nerd Fonts developer icons
-cask "font-meslo-lg-nerd-font"
-# Monospaced programming font inspired by Minecraft lettering
-cask "font-monocraft"
-# Monospaced San Francisco typeface for code and terminals
-cask "font-sf-mono"
 # San Francisco system typeface for Apple platforms
 cask "font-sf-pro"
 # Application icon font for SketchyBar
 cask "font-sketchybar-app-font"
-# Neo-grotesque sans serif typeface for Latin, Greek and Cyrillic
-cask "font-ubuntu"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
 # Tool that provides consistent, highly configurable symbols for apps
@@ -102,3 +84,8 @@ brew "asmvik/formulae/skhd", trusted: true
 # Turso CLI (sqld is its dependency). Also skipped by brew bundle dump.
 brew "libsql/sqld/sqld", trusted: true
 brew "tursodatabase/tap/turso", trusted: true
+
+# Apps the skhd hotkeys open
+cask "warp"
+cask "brave-browser"
+cask "petrichor"
