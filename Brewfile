@@ -98,3 +98,7 @@ brew "felixkratz/formulae/sketchybar", trusted: true
 brew "felixkratz/formulae/borders", trusted: true
 brew "asmvik/formulae/yabai", trusted: true
 brew "asmvik/formulae/skhd", trusted: true
+
+# Turso CLI (sqld is its dependency). Also skipped by brew bundle dump.
+brew "libsql/sqld/sqld", trusted: true
+brew "tursodatabase/tap/turso", trusted: true

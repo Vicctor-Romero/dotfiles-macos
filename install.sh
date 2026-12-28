@@ -17,7 +17,7 @@ brew bundle --file="$DOT/Brewfile"
 # 3. Symlinks: ~/.zshrc -> this repo, etc. Anything already there is kept as .bak
 mkdir -p ~/.config
 for f in .zshrc .p10k.zsh .yabairc .skhdrc \
-         .config/sketchybar .config/borders .config/nvim .config/neofetch .config/git; do
+         .config/sketchybar .config/borders .config/nvim .config/git; do
   if [ -e ~/"$f" ] && [ ! -L ~/"$f" ]; then
     mv ~/"$f" ~/"$f.bak.$(date +%s)"
   fi

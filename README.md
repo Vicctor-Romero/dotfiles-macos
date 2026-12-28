@@ -48,6 +48,6 @@ macOS does not let a script do these.
 | `.config/borders/` | Window borders |
 | `.zshrc`, `.p10k.zsh` | Shell and prompt |
 | `.config/nvim/` | Neovim |
-| `.config/neofetch/`, `.config/git/ignore` | neofetch, global gitignore |
+| `.config/git/ignore` | Global gitignore |
 
 To add a config: move it into this repo at the same relative path and add it to the list in `install.sh`.
