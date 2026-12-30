@@ -1,20 +1,26 @@
 #!/bin/bash
 
-# Solid black pills, the same material as the hardware island, with white text
-# and the macOS dark-mode accent colors.
-export WHITE=0xffffffff
-export GREY=0xff8e8e93
-export RED=0xffff453a
-export ORANGE=0xffff9f0a
-export YELLOW=0xffffd60a # read by helper/cpu.h
-export GREEN=0xff30d158
-export BLUE=0xff0a84ff
-export MAGENTA=0xffbf5af2
+# Tokyo Night (Night) palette, the same theme the terminal uses.
+# The bar is a solid strip in the terminal's background color; the color lives
+# in the icons and in the block of the focused workspace.
+export BLUE=0xff7aa2f7
+export MAGENTA=0xffbb9af7
+export CYAN=0xff7dcfff
+export GREEN=0xff9ece6a
+export YELLOW=0xffe0af68
+export ORANGE=0xffff9e64
+export RED=0xfff7768e
 export TRANSPARENT=0x00000000
 
-export PILL_COLOR=0xff000000
-export HIGHLIGHT_COLOR=0x33ffffff # focused space, slider track, popup border
+export BAR_COLOR=0xff1a1b26       # the terminal background
+export SEPARATOR_COLOR=0xff292e42 # thin lines between groups, popup border
+export TRACK_COLOR=0x40c0caf5     # slider track
+
+export WHITE=0xffc0caf5 # the terminal foreground: regular text
+export GREY=0xffa9b1d6  # less important text
+export INK=0xff1a1b26   # text on top of the focused workspace's colored block
+
 export ICON_COLOR=$WHITE # Color of all icons
 export LABEL_COLOR=$WHITE # Color of all labels
-export POPUP_BACKGROUND_COLOR=$PILL_COLOR
-export POPUP_BORDER_COLOR=$HIGHLIGHT_COLOR
+export POPUP_BACKGROUND_COLOR=$BAR_COLOR
+export POPUP_BORDER_COLOR=$SEPARATOR_COLOR

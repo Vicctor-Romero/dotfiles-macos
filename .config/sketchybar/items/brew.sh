@@ -5,6 +5,7 @@
 
 brew=(
   icon=􀐛
+  icon.color=$ORANGE
   label=?
   label.padding_right=12
   padding_right=0

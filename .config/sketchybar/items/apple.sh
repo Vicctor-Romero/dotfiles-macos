@@ -7,8 +7,8 @@ apple_logo=(
   icon=$APPLE
   icon.font="$FONT:Regular:15.0"
   icon.color=$WHITE
-  icon.padding_left=12
-  icon.padding_right=6
+  icon.padding_left=$PILL_PADDING
+  icon.padding_right=8
   padding_left=0
   padding_right=0
   label.drawing=off
@@ -19,18 +19,24 @@ apple_logo=(
 apple_prefs=(
   icon=$PREFERENCES
   label="Preferences"
+  icon.color=$WHITE
+  label.color=$WHITE
   click_script="open -a 'System Preferences'; $POPUP_OFF"
 )
 
 apple_activity=(
   icon=$ACTIVITY
   label="Activity"
+  icon.color=$WHITE
+  label.color=$WHITE
   click_script="open -a 'Activity Monitor'; $POPUP_OFF"
 )
 
 apple_lock=(
   icon=$LOCK
   label="Lock Screen"
+  icon.color=$WHITE
+  label.color=$WHITE
   click_script="pmset displaysleepnow; $POPUP_OFF"
 )
 

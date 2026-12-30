@@ -9,13 +9,20 @@ PLUGIN_DIR="$CONFIG_DIR/plugins" # Directory where all the plugin scripts are st
 FONT="SF Pro" # Needs to have Regular, Bold, Semibold, Heavy and Black variants
 PADDINGS=3 # All paddings use this value (icon, label, background)
 
-# The bar itself is invisible; items sit in black pills shaped like the hardware
-# island, so the island reads as one more pill in the row. Tune these on a Mac
-# whose island or notch has a different size or position.
-PILL_HEIGHT=30                 # match the island's height
-PILL_RADIUS=$((PILL_HEIGHT / 2)) # half the height = full capsule
-PILL_GAP=8                     # space between pills
-BAR_Y_OFFSET=2                 # distance from the top edge, to line pills up with the island
+# The bar is one big floating capsule in a solid color, with the same margin
+# around it as the windows have. On the built-in display it is placed so the
+# hardware island sits in its vertical center. Tune these on a Mac
+# whose island or notch has a different size.
+PILL_HEIGHT=34                 # sizes the backgrounds and graphs inside the bar
+PILL_GAP=8                     # space on each side of the line between two groups
+PILL_PADDING=16                # left pills only: space between a pill's rounded end and its first or last element
+BAR_HEIGHT=38                  # the bar itself is the capsule; at most ISLAND_STRIP
+BAR_MARGIN=8                   # space to the left, right and top edges; same as the AeroSpace gaps
+ISLAND_STRIP=40                # height of the strip macOS reserves around the island
+ISLAND_SHIFT=4                 # the island sits lower than the middle of its strip; move the bar down by this much to center it
+# Added to the top margin on the built-in display only: moves the bar so the
+# island ends up vertically centered inside it.
+NOTCH_OFFSET=$(((ISLAND_STRIP - BAR_HEIGHT) / 2 + ISLAND_SHIFT - BAR_MARGIN))
 
 # Setting up and starting the helper process
 HELPER=git.felix.helper
@@ -28,14 +35,17 @@ launchctl unload -F /System/Library/LaunchAgents/com.apple.OSDUIHelper.plist > /
 
 # Setting up the general bar appearance of the bar
 bar=(
-  height=$((PILL_HEIGHT + 6))
-  color=$TRANSPARENT
+  height=$BAR_HEIGHT
+  color=$BAR_COLOR
   shadow=off
   position=top
   sticky=on
   padding_right=8
   padding_left=8
-  y_offset=$BAR_Y_OFFSET
+  margin=$BAR_MARGIN
+  corner_radius=$((BAR_HEIGHT / 2)) # half the height = full capsule
+  y_offset=$BAR_MARGIN
+  notch_offset=$NOTCH_OFFSET
   topmost=window
 )
 
@@ -67,29 +77,30 @@ defaults=(
 
 sketchybar --default "${defaults[@]}"
 
-# Groups the given items into one black pill
+# Groups the given items under one name, so zen mode can hide them together.
+# Nothing is drawn for the group itself: pill <name> <items...>
 pill() {
   local name=$1; shift
   sketchybar --add bracket "pill.$name" "$@" \
-             --set "pill.$name" background.color=$PILL_COLOR \
-                                background.corner_radius=$PILL_RADIUS \
-                                background.height=$PILL_HEIGHT
+             --set "pill.$name" background.drawing=off
 }
 
-# Leaves an empty gap between two pills
+# Draws a thin vertical line between two groups
 gap() {
   sketchybar --add item "gap.$1" "$2" \
-             --set "gap.$1" width=$PILL_GAP icon.drawing=off label.drawing=off background.drawing=off
+             --set "gap.$1" width=1 icon.drawing=off label.drawing=off \
+                            background.drawing=on background.color=$SEPARATOR_COLOR \
+                            background.height=18 background.corner_radius=0 \
+                            padding_left=$PILL_GAP padding_right=$PILL_GAP
 }
 
 # Left: [ spaces ] [ focused app ]
 source "$ITEM_DIR/apple.sh"
 source "$ITEM_DIR/spaces.sh"
-pill spaces apple.logo '/space\..*/' space_creator
+pill spaces apple.logo '/space\..*/'
 gap 1 left
-source "$ITEM_DIR/yabai.sh"
 source "$ITEM_DIR/front_app.sh"
-pill app yabai front_app
+pill app front_app
 
 # Right, added from the edge inwards: [ cpu ] [ status ] [ clock ]
 source "$ITEM_DIR/calendar.sh"
@@ -99,7 +110,7 @@ source "$ITEM_DIR/brew.sh"
 source "$ITEM_DIR/wifi.sh"
 source "$ITEM_DIR/battery.sh"
 source "$ITEM_DIR/volume.sh"
-pill status brew wifi battery volume volume_icon
+pill status brew wifi battery volume
 gap 3 right
 source "$ITEM_DIR/cpu.sh"
 pill cpu '/cpu\..*/'

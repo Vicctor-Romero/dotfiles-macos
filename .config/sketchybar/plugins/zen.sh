@@ -12,11 +12,12 @@ show_rest() {
              --set cpu.percent drawing=$1 \
              --set cpu.sys drawing=$1 \
              --set cpu.user drawing=$1 \
-             --set yabai drawing=$1 \
+             --set cpu.pad drawing=$1 \
+             --set '/gap\..*/' drawing=$1 \
              --set front_app drawing=$1 \
              --set wifi drawing=$1 \
+             --set battery drawing=$1 \
              --set brew drawing=$1 \
-             --set volume_icon drawing=$1 \
              --set volume drawing=$1
 }
 

@@ -1,58 +1,54 @@
 #!/bin/bash
 
-SPACE_ICONS=("1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12")
+# AeroSpace workspaces. These are plain items, not sketchybar "space" components:
+# those follow the macOS (Mission Control) spaces, which AeroSpace does not use.
+# Left click focuses the workspace.
+# A workspace is only drawn while it is visible or has windows; see plugins/space_windows.sh.
 
-# Destroy space on right click, focus space on left click.
-# New space by left clicking separator (>)
-# A space is only drawn while it is focused or has windows; see plugins/space.sh.
+# Keep in sync with persistent-workspaces in ~/.config/aerospace/aerospace.toml
+WORKSPACES=("1" "2" "3" "4" "5" "6" "7" "8" "9")
 
-sid=0
-spaces=()
-for i in "${!SPACE_ICONS[@]}"
+for sid in "${WORKSPACES[@]}"
 do
-  sid=$(($i+1))
-
   space=(
-    space=$sid
-    icon="${SPACE_ICONS[i]}"
-    icon.padding_left=9
-    icon.padding_right=9
+    icon="$sid"
+    icon.padding_left=11
+    icon.padding_right=11
     icon.font="$FONT:Semibold:13.0"
     icon.color=$GREY
-    icon.highlight_color=$WHITE
-    padding_left=1
-    padding_right=1
+    padding_left=0
+    padding_right=0
     label.drawing=off
     label.padding_left=-3
-    label.padding_right=9
+    label.padding_right=11
     label.color=$GREY
-    label.highlight_color=$WHITE
     label.font="sketchybar-app-font:Regular:14.0"
     label.y_offset=-1
     background.color=$TRANSPARENT
     background.drawing=on
+    background.height=$BAR_HEIGHT # the focused workspace is a block as tall as the bar
+    background.corner_radius=0
     drawing=off
-    updates=on
-    script="$PLUGIN_DIR/space.sh"
+    click_script="aerospace workspace $sid"
   )
 
-  sketchybar --add space space.$sid left    \
-             --set space.$sid "${space[@]}" \
-             --subscribe space.$sid mouse.clicked
+  sketchybar --add item space.$sid left \
+             --set space.$sid "${space[@]}"
 done
 
-space_creator=(
-  icon=􀆊
-  icon.font="$FONT:Semibold:12.0"
-  icon.color=$GREY
-  padding_left=4
-  padding_right=10
-  label.drawing=off
-  display=active
-  click_script='yabai -m space --create'
+# Invisible item that owns the script redrawing every workspace at once.
+# aerospace_workspace_change is sent by AeroSpace (on-focus-changed in aerospace.toml);
+# space_windows_change is sketchybar's own event for windows opening and closing.
+spaces_updater=(
+  drawing=off
+  updates=on
   script="$PLUGIN_DIR/space_windows.sh"
 )
 
-sketchybar --add item space_creator left               \
-           --set space_creator "${space_creator[@]}"   \
-           --subscribe space_creator space_windows_change
+sketchybar --add event aerospace_workspace_change                \
+           --add item spaces_updater left                        \
+           --set spaces_updater "${spaces_updater[@]}"           \
+           --subscribe spaces_updater aerospace_workspace_change \
+                                      space_windows_change       \
+                                      display_change             \
+                                      system_woke

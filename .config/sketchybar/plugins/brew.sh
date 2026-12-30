@@ -6,7 +6,7 @@ source "$CONFIG_DIR/colors.sh"
 # while checking casks and print nothing. Restore the default before running it.
 COUNT="$(perl -e '$SIG{CHLD}="DEFAULT"; exec @ARGV' brew outdated | wc -l | tr -d ' ')"
 
-COLOR=$WHITE
+COLOR=$ORANGE
 
 if [ "$COUNT" = "0" ]; then
   COUNT=􀆅

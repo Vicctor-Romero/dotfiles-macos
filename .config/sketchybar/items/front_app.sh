@@ -2,8 +2,11 @@
 
 front_app=(
   label.font="$FONT:Semibold:13.0"
-  label.padding_right=12
-  padding_left=6
+  label.padding_left=5
+  label.padding_right=$PILL_PADDING
+  icon.padding_left=5
+  icon.padding_right=5
+  padding_left=10
   padding_right=0
   icon.background.drawing=on
   display=active
