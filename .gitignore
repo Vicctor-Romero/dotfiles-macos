@@ -1,3 +1,5 @@
 .DS_Store
 # compiled binary: sketchybarrc rebuilds it with make on startup
 .config/sketchybar/helper/helper
+# compiled binary: items/cat.sh rebuilds it when it is missing
+.config/sketchybar/cat/pointer

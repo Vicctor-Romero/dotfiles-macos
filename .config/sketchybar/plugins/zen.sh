@@ -15,6 +15,7 @@ show_rest() {
              --set cpu.pad drawing=$1 \
              --set '/gap\..*/' drawing=$1 \
              --set front_app drawing=$1 \
+             --set cat drawing=$1 \
              --set wifi drawing=$1 \
              --set battery drawing=$1 \
              --set brew drawing=$1 \

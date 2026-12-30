@@ -102,6 +102,9 @@ gap 1 left
 source "$ITEM_DIR/front_app.sh"
 pill app front_app
 
+# The cat roams the empty space between the left and the right groups
+source "$ITEM_DIR/cat.sh"
+
 # Right, added from the edge inwards: [ cpu ] [ status ] [ clock ]
 source "$ITEM_DIR/calendar.sh"
 pill clock calendar
