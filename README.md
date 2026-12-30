@@ -1,56 +1,154 @@
 # dotfiles (macOS)
 
-My macOS setup: [SketchyBar](https://github.com/FelixKratz/SketchyBar) bar,
-[yabai](https://github.com/asmvik/yabai) tiling, [skhd](https://github.com/asmvik/skhd) hotkeys,
-[JankyBorders](https://github.com/FelixKratz/JankyBorders), zsh with Oh My Zsh + powerlevel10k, and Neovim.
+A tiling desktop for a MacBook with a hardware island: a floating
+[SketchyBar](https://github.com/FelixKratz/SketchyBar) capsule in Tokyo Night colors, built around the
+island instead of fighting it, driven by [AeroSpace](https://github.com/nikitabobko/AeroSpace)
+workspaces. And a pixel cat that lives in the bar.
 
-## Install on a new Mac
+![The cat walks in, grooms, leans on the island, hunts and falls asleep](docs/cat.gif)
+
+<sub>Drawn from the cat's sprite sheet by `cat/make_preview.py`; not a screen recording.</sub>
+
+## What you get
+
+| Piece | What it does |
+| --- | --- |
+| [AeroSpace](https://github.com/nikitabobko/AeroSpace) | Tiling window manager with its own workspaces. No SIP changes. Windows arrange themselves; you move with the keyboard. |
+| [SketchyBar](https://github.com/FelixKratz/SketchyBar) | One solid capsule that floats with the same 8 px margin as the windows. Workspaces, focused app, CPU graph, Homebrew updates, Wi-Fi, battery, clock. |
+| The island | On the built-in display the bar is placed so the hardware island sits in its vertical center. When a song starts, the island grows two black wings with its title, then closes again. |
+| The cat | One cat for all monitors. It wanders, plays with the island, hunts the mouse pointer, sleeps when you are away. See [below](#the-cat). |
+| [JankyBorders](https://github.com/FelixKratz/JankyBorders) | A border around the focused window, in the same blue as the focused workspace. |
+| [Ghostty](https://ghostty.org) | Terminal, Tokyo Night. The bar uses the terminal's background color, so they read as one surface. |
+| Neovim | `.config/nvim/` |
+
+## The bar
+
+- **Workspaces from AeroSpace**, not from Mission Control. Each one shows the icons of the apps in it.
+  The bar lists every workspace up to the last one in use, so being on 6 shows 1 to 6 and nothing after.
+- **Each monitor shows its own workspaces.** 1 to 5 live on the main monitor, 6 to 9 on the second.
+- **No polling for workspaces.** AeroSpace tells the bar when the focus changes (`on-focus-changed`).
+- **The song title in the island.** Music and Spotify announce every song system-wide; the bar listens to
+  that announcement and asks the apps nothing, so there is no Automation permission prompt.
+- **Zen mode.** Click the clock to hide everything except the workspaces and the clock.
+- **One place for sizes and one for colors**: the top of `sketchybarrc`, and `colors.sh`.
+
+## The cat
+
+![Every pose of the cat](docs/cat-poses.png)
+
+It is a SketchyBar item whose picture and position are changed by a shell script
+(`plugins/cat.sh`). The sprites are 16 x 12 grids of letters in `cat/make_sprites.py`, turned into PNG
+files with no dependencies beyond Python 3.
+
+| When | The cat |
+| --- | --- |
+| Left alone | Walks around the empty middle of the bar, blinks, grooms itself, naps |
+| Near the island | Swats at it, or stands on its hind legs, scratches it and leans on it. Walking past, it disappears behind it. |
+| The mouse pointer comes close | Trots after it, crouches, wiggles and pounces. If it catches it, it bolts. |
+| No keyboard or mouse for a minute | Falls asleep until you come back, then wakes up with a jump |
+| You click it while it sleeps | Wakes up |
+| A song is playing | Bobs its head and swings its tail |
+| The battery is under 20 % | Goes to the battery's side of the bar and meows |
+| You plug in the charger | Jumps for joy |
+| You work on another monitor | Runs to that side of the bar, leaps out, and drops into the other monitor's bar |
+
+It is cheap to keep: it decides what to do once every 5 seconds and only animates in short bursts. The
+pointer position and the idle time come from a tiny C program (`cat/pointer.c`) that needs no
+permission and is compiled the first time the bar loads.
+
+## Install
+
+This is a manual setup; each step is one command. Paths assume the repo is at `~/dotfiles`.
 
 ```sh
-xcode-select --install   # provides git
+xcode-select --install   # git, and the compiler the bar uses for its two small helpers
 git clone https://github.com/Vicctor-Romero/dotfiles-macos.git ~/dotfiles
-~/dotfiles/install.sh
 ```
 
-`install.sh` installs Homebrew and everything in the `Brewfile`, clones Oh My Zsh and
-powerlevel10k, then symlinks the configs into `$HOME`. Existing files are kept as `*.bak.<timestamp>`.
-It is safe to re-run.
+1. **Install the pieces.**
 
-## Manual steps
+   ```sh
+   brew install --cask nikitabobko/tap/aerospace
+   brew tap FelixKratz/formulae
+   brew install sketchybar borders jq switchaudio-osx
+   brew install --cask ghostty font-hack-nerd-font font-sf-pro font-sketchybar-app-font
+   ```
 
-macOS does not let a script do these.
+2. **Link the configs.** If one of these folders already exists, move it away first.
 
-1. **Accessibility permission.** Run `yabai --start-service` and `skhd --start-service`, then allow both
-   under System Settings → Privacy & Security → Accessibility.
-2. **yabai scripting addition.** `.yabairc` runs `sudo yabai --load-sa`, which needs:
-   - SIP partially disabled. Follow the
-     [yabai wiki](https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection)
-     for the exact flags for your macOS version.
-   - A sudoers entry so it runs without a password. Repeat this after every yabai upgrade,
-     because the entry pins the binary's hash:
+   ```sh
+   mkdir -p ~/.config
+   ln -s ~/dotfiles/.config/aerospace  ~/.config/aerospace
+   ln -s ~/dotfiles/.config/sketchybar ~/.config/sketchybar
+   ln -s ~/dotfiles/.config/borders    ~/.config/borders
+   ln -s ~/dotfiles/.config/ghostty    ~/.config/ghostty
+   ```
 
-     ```sh
-     echo "$(whoami) ALL=(root) NOPASSWD: sha256:$(shasum -a 256 $(which yabai) | cut -d " " -f 1) $(which yabai) --load-sa" | sudo tee /private/etc/sudoers.d/yabai
-     ```
-3. **Start the rest.** `brew services start sketchybar` and `brew services start borders`.
-4. **Hide the native menu bar.** System Settings → Control Center → Automatically hide and show the
-   menu bar → Always.
-5. **Git identity.** Not stored here:
-   `git config --global user.name "..."` and `git config --global user.email "..."`.
-6. **aeri** (formerly ytm-rs). The `alt + m` hotkey opens it, but it has no Homebrew cask. Download the `aeri-setup` dmg
-   from [grapedjuice/aeri releases](https://github.com/grapedjuice/aeri/releases). The hotkey falls back to the old
-   `ytm-rs` app name if aeri is not installed.
+3. **Hide the native menu bar and the Dock.** System Settings → Control Center → Automatically hide and
+   show the menu bar → Always. System Settings → Desktop & Dock → Automatically hide and show the Dock.
+
+4. **Start everything.**
+
+   ```sh
+   open -a AeroSpace               # asks for the Accessibility permission; it starts at login from then on
+   brew services start sketchybar
+   brew services start borders
+   ```
+
+5. **If app icons show up as text** like `:music:`, the bar cannot see the icon font in `~/Library/Fonts`.
+   Copy it to the system folder, and again after every upgrade of the font:
+
+   ```sh
+   sudo cp -X ~/Library/Fonts/sketchybar-app-font.ttf /Library/Fonts/
+   ```
+
+## Keys
+
+AeroSpace's defaults, trimmed. `alt` is the Option key.
+
+| Keys | Action |
+| --- | --- |
+| `alt` + `h` `j` `k` `l` | Focus the window to the left, below, above, right. Crosses to the other monitor at the edge. |
+| `alt` + `shift` + `h` `j` `k` `l` | Move the window |
+| `alt` + `1`…`9` | Go to a workspace |
+| `alt` + `shift` + `1`…`9` | Send the window to a workspace |
+| `alt` + `tab` | Back to the previous workspace |
+| `alt` + `shift` + `tab` | Move the workspace to the next monitor |
+| `alt` + `-` / `=` | Shrink or grow the window |
+| `alt` + `/` / `,` | Tiles or accordion layout |
+| `alt` + `q` | Close the window; quits the app if it was its last one |
+| `alt` + `shift` + `;` | Service mode: then `esc` reloads the config, `r` resets the layout, `f` toggles floating, `backspace` closes every other window |
+
+## Make it yours
+
+| To change | Edit |
+| --- | --- |
+| Colors | `.config/sketchybar/colors.sh` (bar), `.config/borders/bordersrc` (window border), `.config/ghostty/config` (terminal theme) |
+| Bar height, margin, corner radius | The variables at the top of `.config/sketchybar/sketchybarrc` |
+| Gaps between windows | `gaps` in `.config/aerospace/aerospace.toml`. The top gap leaves room for the bar; keep them in step. |
+| How the cat looks | `.config/sketchybar/cat/make_sprites.py`, then run it |
+| How the cat behaves | The speeds, distances and timings at the top of `.config/sketchybar/plugins/cat.sh` |
+| How long the song title stays | `SHOW_SECONDS` in `.config/sketchybar/items/music.sh` |
+
+**On a Mac with a different notch or island**, four numbers were measured on one machine and will need
+tuning: `ISLAND_STRIP` and `ISLAND_SHIFT` in `sketchybarrc`, and `ISLAND_WIDTH` and `ISLAND_HEIGHT` in
+`items/music.sh` (`ISLAND_WIDTH` also in `plugins/cat.sh`). On a display without one, the bar is a plain
+floating capsule and the island tricks stay off.
 
 ## What is here
 
 | Path | For |
 | --- | --- |
-| `Brewfile` | Formulae, casks, fonts, VS Code extensions, global npm packages |
-| `.config/sketchybar/` | Bar items, plugins and the C helper (built by `sketchybarrc` on startup) |
-| `.yabairc`, `.skhdrc` | Window manager and hotkeys |
-| `.config/borders/` | Window borders |
-| `.zshrc`, `.p10k.zsh` | Shell and prompt |
+| `.config/aerospace/` | Window manager: gaps, keys, which workspace goes on which monitor |
+| `.config/sketchybar/` | The bar: `sketchybarrc`, `items/`, `plugins/`, the C helper for the CPU graph, and `cat/` |
+| `.config/borders/` | Window border |
+| `.config/ghostty/` | Terminal |
 | `.config/nvim/` | Neovim |
 | `.config/git/ignore` | Global gitignore |
+| `docs/` | The pictures in this README |
 
-To add a config: move it into this repo at the same relative path and add it to the list in `install.sh`.
+### From the previous setup
+
+These files belong to the setup this one replaced (yabai, skhd, Oh My Zsh with powerlevel10k) and are
+not used by anything above: `.yabairc`, `.skhdrc`, `.zshrc`, `.p10k.zsh`, `Brewfile`, `install.sh`, and
+`.config/sketchybar/{items,plugins}/yabai.sh`. `install.sh` installs that older setup, not this one.
