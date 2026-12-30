@@ -54,7 +54,8 @@ show() {
                            icon.width=0 padding_left=0                       \
                            label="$title" label.width=dynamic
   sleep 0.15
-  width="$(sketchybar --query "$NAME" | jq -r '.bounding_rects | to_entries[0].value.size[0] | floor')"
+  # Only the entry of the display it is drawn on is real; the others say -9999
+  width="$(sketchybar --query "$NAME" | jq -r '.bounding_rects | to_entries[] | select(.value.origin[0] > -9000) | .value.size[0] | floor' | head -1)"
   case "$width" in ''|*[!0-9]*) width=200 ;; esac
   # Another song came in while measuring: leave the wings to it
   mine || return

@@ -39,19 +39,37 @@ IDLE_SLEEP=60   # seconds without keyboard or mouse before the cat dozes off
 IDLE_QUIET=600  # after this long it stops snoring too: nobody is watching
 LOW_BATTERY=20  # percent; below this, on battery power, the cat begs for food
 
-# Only one action at a time: a walk takes several seconds. A click is worth
-# waiting for; anything else is dropped while the cat is busy.
+# Only one action at a time: a walk takes several seconds. The lock holds the
+# id of the script that took it, and counts as abandoned only once that script
+# is gone. A click is worth waiting for; anything else is dropped while the cat
+# is busy.
+take_lock() {
+  local owner
+  if mkdir "$LOCK_DIR" 2>/dev/null; then
+    echo "$$" > "$LOCK_DIR/pid"
+    return 0
+  fi
+  owner="$(cat "$LOCK_DIR/pid" 2>/dev/null)"
+  if [ -z "$owner" ]; then
+    # Taken this instant, the id not written yet: look again
+    sleep 0.2
+    owner="$(cat "$LOCK_DIR/pid" 2>/dev/null)"
+  fi
+  [ -n "$owner" ] && kill -0 "$owner" 2>/dev/null && return 1
+  rm -rf "$LOCK_DIR"
+  mkdir "$LOCK_DIR" 2>/dev/null || return 1
+  echo "$$" > "$LOCK_DIR/pid"
+}
+
 tries=1
 [ "$SENDER" = "mouse.clicked" ] && tries=40
-while ! mkdir "$LOCK_DIR" 2>/dev/null
+until take_lock
 do
-  # A lock older than a minute was left behind by a killed script
-  [ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ] && rmdir "$LOCK_DIR"
   tries=$((tries - 1))
   [ "$tries" -le 0 ] && exit 0
   sleep 0.1
 done
-trap 'rmdir "$LOCK_DIR" 2>/dev/null' EXIT
+trap '[ "$(cat "$LOCK_DIR/pid" 2>/dev/null)" = "$$" ] && rm -rf "$LOCK_DIR"' EXIT
 
 mood=awake
 facing=r
@@ -70,6 +88,18 @@ pose() {
   sketchybar --set "$NAME" background.image="$CAT_DIR/$1_$facing.png"
 }
 
+# sketchybar reports where an item is with one entry per display, and on the
+# displays the item is not drawn on, the entry is still there with -9999 as its
+# position. So "the first entry" is not "where the item is".
+
+# rect_of <item>: "x y width height" of the item on the cat's display, in screen
+# points; prints nothing when the item is not drawn there
+rect_of() {
+  sketchybar --query "$1" 2>/dev/null | jq -r --arg k "display-$display" \
+    '.bounding_rects[$k] // empty | select(.origin[0] > -9000)
+     | "\(.origin[0] | floor) \(.origin[1] | floor) \(.size[0] | floor) \(.size[1] | floor)"' 2>/dev/null
+}
+
 # Sets: pad    current left padding, the cat's position
 #       base   screen x of the cat when its padding is 0
 #       low    smallest padding that keeps the cat clear of the left items
@@ -78,36 +108,49 @@ pose() {
 #       top, bottom  screen y of the bar's edges
 #       display   number of the display the cat is on
 #       displays  one line per connected display: "number x" (x of its left edge)
+# Returns 1 when there is nothing to measure (the cat is hidden, or there is no
+# room for it) and 2 when the cat is on a display that is no longer there.
 measure() {
-  local info key x wall edge
+  local info rect x y w h
   displays="$(sketchybar --query displays | jq -r '.[] | "\(.["arrangement-id"]) \(.frame.x | floor)"')"
   info="$(sketchybar --query "$NAME")"
+  [ "$(jq -r '.geometry.drawing' <<< "$info")" = on ] || return 1
   pad="$(jq -r '.geometry.padding_left' <<< "$info")"
-  key="$(jq -r '.bounding_rects | keys[0] // empty' <<< "$info")"
-  if [ -z "$key" ]; then
-    # The display the cat was on is gone: bring it to the first one
-    sketchybar --set "$NAME" display=1 y_offset="$floor"
-    return 1
-  fi
-  display=${key#display-}
-  x="$(jq -r --arg k "$key" '.bounding_rects[$k].origin[0] | floor' <<< "$info")"
+  rect="$(jq -r '.bounding_rects | to_entries[] | select(.value.origin[0] > -9000)
+    | "\(.key | ltrimstr("display-")) \(.value.origin[0] | floor) \(.value.origin[1] | floor) \(.value.size[1] | floor)"' <<< "$info" | head -1)"
+  [ -z "$rect" ] && return 2
+  read -r display x y h <<< "$rect"
   base=$((x - pad))
-  top="$(jq -r --arg k "$key" '.bounding_rects[$k].origin[1] | floor' <<< "$info")"
-  bottom="$(jq -r --arg k "$key" '.bounding_rects[$k] | .origin[1] + .size[1] | floor' <<< "$info")"
-  wall="$(sketchybar --query pill.cpu | jq -r --arg k "$key" '.bounding_rects[$k].origin[0] // empty | floor')"
-  [ -z "$wall" ] && return 1
-  high=$((wall - ROOM - CAT_WIDTH - base))
-  edge="$(sketchybar --query front_app | jq -r --arg k "$key" '.bounding_rects[$k] // empty | .origin[0] + .size[0] | floor')"
+  top=$y
+  bottom=$((y + h))
+
+  read -r x y w h <<< "$(rect_of pill.cpu)"
+  [ -z "$x" ] && return 1
+  high=$((x - ROOM - CAT_WIDTH - base))
+
   # The app name is drawn only on the monitor with the focus; elsewhere the
   # left group ends at the line after the workspaces
-  [ -z "$edge" ] && edge="$(sketchybar --query gap.1 | jq -r --arg k "$key" '.bounding_rects[$k] // empty | .origin[0] + .size[0] | floor')"
-  [ -z "$edge" ] && return 1
-  low=$((edge + ROOM - base))
+  rect="$(rect_of front_app)"
+  [ -z "$rect" ] && rect="$(rect_of gap.1)"
+  [ -z "$rect" ] && return 1
+  read -r x y w h <<< "$rect"
+  low=$((x + w + ROOM - base))
   [ "$high" -le "$low" ] && return 1
+
   # The built-in display is the one macOS gives the display ID 1
   island="$(sketchybar --query displays | jq -r --argjson d "$display" \
     '.[] | select(.["arrangement-id"] == $d and .DirectDisplayID == 1) | .frame.x + .frame.w / 2 | floor')"
   return 0
+}
+
+# The cat's display is gone: put it on the one with the focus, standing on the
+# bar, where the next tick will find it
+go_home() {
+  local focused
+  focused="$(aerospace list-monitors --focused --format '%{monitor-appkit-nsscreen-screens-id}' 2>/dev/null)"
+  sketchybar --set "$NAME" display="${focused:-1}" padding_left=-250 y_offset="$floor"
+  mood=awake
+  pose sit
 }
 
 # walk_to <padding> <speed>: moves there, switching between the two walking frames
@@ -122,6 +165,14 @@ walk_to() {
     distance=$((-distance))
   else
     facing=r
+  fi
+  # Further than its whole territory is wide: something moved the cat far away.
+  # Put it there instead of walking for minutes.
+  if [ "$distance" -gt $((high - low)) ]; then
+    sketchybar --set "$NAME" padding_left="$target"
+    pad=$target
+    pose sit
+    return
   fi
   frames=$((distance * 60 / speed)) # sketchybar animates at 60 frames per second
   [ "$frames" -lt 1 ] && frames=1
@@ -161,7 +212,8 @@ play_with_island() {
   # While a song plays the island is wider: its wings are the "music" item
   # (a title with quotes in it makes the query unreadable: then the wings are ignored)
   wings="$(sketchybar --query music 2>/dev/null | jq -r \
-    'select(.geometry.drawing == "on") | .bounding_rects | to_entries[0].value | "\(.origin[0] | floor) \(.origin[0] + .size[0] | floor)"' 2>/dev/null)"
+    'select(.geometry.drawing == "on") | .bounding_rects | to_entries[] | select(.value.origin[0] > -9000) | .value
+     | "\(.origin[0] | floor) \(.origin[0] + .size[0] | floor)"' 2>/dev/null | head -1)"
   if [ -n "$wings" ]; then
     left=$((${wings% *} - base))
     right=$((${wings#* } - base))
@@ -324,8 +376,16 @@ travel() {
 
   # Still out of sight above the bar: change display and find the new edges
   sketchybar --set "$NAME" display="$target"
-  sleep 0.4
-  if ! measure; then
+  local tries=5
+  display=""
+  while [ "$tries" -gt 0 ]
+  do
+    sleep 0.3
+    measure && [ "$display" = "$target" ] && break
+    tries=$((tries - 1))
+  done
+  if [ "$tries" -eq 0 ]; then
+    # Could not find its place there: stand on the bar wherever it is
     sketchybar --set "$NAME" y_offset="$floor"
     pose sit
     return
@@ -481,14 +541,36 @@ hunt() {
   pose sit
 }
 
-measure || exit 0
+case "$SENDER" in
+  forced|display_change)
+    # The bar was just loaded, or a monitor was plugged in or out: back on its
+    # feet, and give the bars a moment to settle before measuring
+    sketchybar --set "$NAME" y_offset="$floor"
+    sleep 1
+    ;;
+esac
+
+measure
+case $? in
+  0) ;;
+  2) go_home; save; exit 0 ;;
+  *) exit 0 ;;
+esac
+
+# Far outside its territory (a display changed size, or the bar's layout did):
+# put it back inside
+if [ "$pad" -lt $((low - 400)) ]; then
+  pad=$((low + 20))
+  sketchybar --set "$NAME" padding_left="$pad" y_offset="$floor"
+elif [ "$pad" -gt $((high + 400)) ]; then
+  pad=$((high - 20))
+  sketchybar --set "$NAME" padding_left="$pad" y_offset="$floor"
+fi
 
 case "$SENDER" in
   forced|display_change)
-    # The bar was just loaded, or a monitor was plugged in or out
     mood=awake
     facing=r
-    sketchybar --set "$NAME" y_offset="$floor"
     pose sit
     ;;
   mouse.clicked)
