@@ -15,7 +15,7 @@ workspaces. And a pixel cat that lives in the bar.
 | --- | --- |
 | [AeroSpace](https://github.com/nikitabobko/AeroSpace) | Tiling window manager with its own workspaces. No SIP changes. Windows arrange themselves; you move with the keyboard. |
 | [SketchyBar](https://github.com/FelixKratz/SketchyBar) | One solid capsule that floats with the same 8 px margin as the windows. Workspaces, focused app, CPU graph, Homebrew updates, Wi-Fi, battery, clock. |
-| The island | On the built-in display the bar is placed so the hardware island sits in its vertical center. When a song starts, the island grows two black wings with its title, then closes again. |
+| The island | On the built-in display the bar is placed so the hardware island sits in its vertical center. When a song starts, the island grows two black wings with its title, then closes again. A monitor has no island, so there a black capsule with the title grows in the middle of the bar and shrinks away. |
 | The cat | One cat for all monitors. It wanders, plays with the island, hunts the mouse pointer, sleeps when you are away. See [below](#the-cat). |
 | [JankyBorders](https://github.com/FelixKratz/JankyBorders) | A border around the focused window, in the same blue as the focused workspace. |
 | [Ghostty](https://ghostty.org) | Terminal, Tokyo Night. The bar uses the terminal's background color, so they read as one surface. |
@@ -133,7 +133,7 @@ AeroSpace's defaults, trimmed. `alt` is the Option key.
 **On a Mac with a different notch or island**, four numbers were measured on one machine and will need
 tuning: `ISLAND_STRIP` and `ISLAND_SHIFT` in `sketchybarrc`, and `ISLAND_WIDTH` and `ISLAND_HEIGHT` in
 `items/music.sh` (`ISLAND_WIDTH` also in `plugins/cat.sh`). On a display without one, the bar is a plain
-floating capsule and the island tricks stay off.
+floating capsule, the cat has no island to play with, and the song title shows up in a capsule of its own.
 
 ## What is here
 
