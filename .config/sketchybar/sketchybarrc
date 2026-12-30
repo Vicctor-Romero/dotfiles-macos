@@ -105,6 +105,9 @@ pill app front_app
 # The cat roams the empty space between the left and the right groups
 source "$ITEM_DIR/cat.sh"
 
+# Center: the playing song, around the island
+source "$ITEM_DIR/music.sh"
+
 # Right, added from the edge inwards: [ cpu ] [ status ] [ clock ]
 source "$ITEM_DIR/calendar.sh"
 pill clock calendar
