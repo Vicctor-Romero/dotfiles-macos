@@ -2,10 +2,9 @@
 
 options=(
 	style=round
-	opacity=0.8
-	width=3.0
+	width=5.0
 	hidpi=off
-	active_color=0xFFB0E0FF
+	active_color=0xff7aa2f7
 	inactive_color=0xc02c2e34
 	background_color=0x302c2e34
 )
