@@ -1,0 +1,31 @@
+# Ghostty 1.4. Reload without restarting: Cmd + Shift + ,
+# Every option with its explanation: ghostty +show-config --default --docs
+
+# --- Appearance ---
+theme = TokyoNight Night
+font-family = Hack Nerd Font Mono
+font-size = 14
+window-padding-x = 10
+window-padding-y = 8
+# Spread the leftover grid space evenly across the four edges
+window-padding-balance = true
+
+# --- Windows ---
+# No folder icon next to the title
+macos-titlebar-proxy-icon = hidden
+# Reopening Ghostty restores windows, tabs, splits and working directories
+window-save-state = always
+
+# --- Mouse ---
+mouse-hide-while-typing = true
+
+# --- Shell integration ---
+# sudo: sudo keeps Ghostty's terminfo
+# ssh-env: on remote hosts TERM becomes xterm-256color (avoids "unknown terminal type")
+shell-integration-features = sudo,ssh-env
+
+# --- Notifications ---
+# Notify when a command longer than 30 s finishes in a tab you are not looking at
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = bell,notify
+notify-on-command-finish-after = 30s
