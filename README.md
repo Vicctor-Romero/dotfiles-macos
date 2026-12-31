@@ -102,6 +102,18 @@ git clone https://github.com/Vicctor-Romero/dotfiles-macos.git ~/dotfiles
    sudo cp -X ~/Library/Fonts/sketchybar-app-font.ttf /Library/Fonts/
    ```
 
+6. **The shell, optional.** The prompt ([Starship](https://starship.rs)), listings with icons (`eza`),
+   suggestions and highlighting as you type, and [ranger](https://github.com/ranger/ranger) with icons
+   and image previews. If you already have a `~/.zshrc`, move it away first.
+
+   ```sh
+   brew install starship eza ranger zsh-autosuggestions zsh-syntax-highlighting
+   ln -s ~/dotfiles/.zshrc                ~/.zshrc
+   ln -s ~/dotfiles/.config/starship.toml ~/.config/starship.toml
+   ln -s ~/dotfiles/.config/ranger        ~/.config/ranger
+   git clone https://github.com/alexanderjeurissen/ranger_devicons ~/.config/ranger/plugins/ranger_devicons
+   ```
+
 ## Keys
 
 AeroSpace's defaults, trimmed. `alt` is the Option key.
@@ -143,12 +155,9 @@ floating capsule, the cat has no island to play with, and the song title shows u
 | `.config/sketchybar/` | The bar: `sketchybarrc`, `items/`, `plugins/`, the C helper for the CPU graph, and `cat/` |
 | `.config/borders/` | Window border |
 | `.config/ghostty/` | Terminal |
+| `.config/starship.toml` | Prompt |
+| `.config/ranger/` | File manager: icons, and image previews inside Ghostty |
 | `.config/nvim/` | Neovim |
 | `.config/git/ignore` | Global gitignore |
+| `.zshrc` | Shell: completion, `eza` listings, the prompt, suggestions and highlighting |
 | `docs/` | The pictures in this README |
-
-### From the previous setup
-
-These files belong to the setup this one replaced (yabai, skhd, Oh My Zsh with powerlevel10k) and are
-not used by anything above: `.yabairc`, `.skhdrc`, `.zshrc`, `.p10k.zsh`, `Brewfile`, `install.sh`, and
-`.config/sketchybar/{items,plugins}/yabai.sh`. `install.sh` installs that older setup, not this one.

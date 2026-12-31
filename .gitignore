@@ -3,3 +3,6 @@
 .config/sketchybar/helper/helper
 # compiled binary: items/cat.sh rebuilds it when it is missing
 .config/sketchybar/cat/pointer
+# its own git repository, cloned by hand (see the README)
+.config/ranger/plugins/ranger_devicons/
+__pycache__/
